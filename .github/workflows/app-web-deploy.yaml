@@ -65,7 +65,10 @@ jobs:
       # --source-maps because a WasmGC stack trace is unreadable without it,
       # and web errors land in the self-hosted Aptabase. The .map files sit on
       # Pages unfetched by normal page loads.
-      - run: flutter build web --release ${{ inputs.wasm && '--wasm --source-maps' || '' }}
+      # --no-deprecated-js-interop (Flutter 3.50) fails the build if the app
+      # or any dependency picks up dart:html, dart:js, dart:js_util or
+      # package:js, none of which a Wasm build can use.
+      - run: flutter build web --release --no-deprecated-js-interop ${{ inputs.wasm && '--wasm --source-maps' || '' }}
       - name: Ensure Pages project exists
         run: npx wrangler@latest pages project create ${{ inputs.project_name }} --production-branch=${{ inputs.production_branch }} || true
       - name: Deploy to Cloudflare Pages
