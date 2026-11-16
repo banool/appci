@@ -809,6 +809,11 @@ def main():
     if version_id is None and dry_run:
         log("Dry run complete (version would be created; downstream steps skipped).")
         return
+    # Again, now that the version exists: creating one opens a new editable
+    # app info, which is the one the submission checks. Before it, only the
+    # live app info is there, and that can't be edited (Kombio 20.3.23 failed
+    # at the submission this way on its first promote, 2026-11-16).
+    ensure_age_rating(client, app_id, dry_run)
 
     # 4-6. Attach build, notes, release type.
     attach_build(client, version_id, build_id, dry_run)
