@@ -39,7 +39,7 @@ One app, one platform, one stage (`internal` = build+upload, `beta`/`external` =
 |---|---|---|
 | `app-format.yaml` | `dart format` gate | |
 | `app-release-android.yaml` | test → build appbundle → Play internal via `play_upload.py` | preflight gate before the build; `upload: false` = test-only |
-| `app-release-ios.yaml` | archive on macos-15 → TestFlight internal via the app's `ios/upload.sh` | exists because ASC rejects binaries built on prerelease macOS (ITMS-90111) |
+| `app-release-ios.yaml` | archive with Xcode 27 on the `xcode-27` runner → TestFlight internal via the app's `ios/upload.sh` | exists because ASC rejects binaries built on prerelease macOS (ITMS-90111) |
 | `app-promote.yaml` | run the app's `promote.sh` on ubuntu | iOS promotion is pure ASC API — no macOS needed |
 | `app-web-deploy.yaml` | Flutter web → Cloudflare Pages | dictionary apps only; `wasm: true` opts into WasmGC |
 | `app-pages-deploy.yaml` | static site → Cloudflare Pages | dictionary apps only |

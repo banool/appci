@@ -48,10 +48,13 @@ on:
 
 jobs:
   release_ios:
-    # Apple requires Xcode 26 with an iOS 26 SDK. macos-15 is the newest image
-    # guaranteed to carry a release Xcode 26; the "Select Xcode" step below
+    # From April 2027 App Store Connect refuses uploads not built with the
+    # iOS 27 SDK (Xcode 27 or later); uploads built with the iOS 26 SDK already
+    # carry warning 90725. The macos-15, macos-26 and macos-latest images stop at
+    # Xcode 26.x, so this uses GitHub's separate xcode-27 image (GA since
+    # 2026-10-15, actions/runner-images#15397). The "Select Xcode" step below
     # asserts what it actually picked rather than trusting the default.
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: ${{ fromJSON(inputs.timeout_minutes) }}
     defaults:
       run:
@@ -70,13 +73,14 @@ jobs:
           set -euo pipefail
           echo "Xcodes available on this runner:"
           ls -d /Applications/Xcode*.app
-          # Prefer the newest Xcode 26.x; fall back to the newest of any version
-          # so a runner image change surfaces as a clear version print below
-          # rather than a silent wrong-SDK build.
-          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          # The newest release Xcode 27.x. Betas are skipped: App Store Connect
+          # refuses binaries built with a beta Xcode. No Xcode 27 at all means
+          # the runner image changed under us, and a build with an older SDK
+          # would be refused at upload, so stop here instead of archiving.
+          XC="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)"
           if [[ -z "$XC" ]]; then
-            XC="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
-            echo "WARNING: no Xcode 26.x on this image; falling back to $XC" >&2
+            echo "ERROR: no release Xcode 27.x on this image" >&2
+            exit 1
           fi
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
